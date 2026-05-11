@@ -24,7 +24,6 @@
       "ESNext.Iterator",
       "ESNext.Collection"
     ],
-    "types": ["@commander-js/extra-typings"],
     // Skip typechecking `.d.ts` files for a ~20% speed boost
     // Won't be necessary if https://github.com/microsoft/TypeScript/issues/30511 is ever resolved
     "skipLibCheck": true,
@@ -32,6 +31,8 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "sourceMap": false,
+    "allowJs": true,
+    "checkJs": true,
     "strict": false, // TODO: Enable this eventually
     "exactOptionalPropertyTypes": true,
     "strictNullChecks": true,
@@ -48,7 +49,12 @@
     "useUnknownInCatchVariables": false,
     "rootDir": ".",
     "outDir": "./build",
+    // Note: We actively CANNOT UNDER ANY CIRCUMSTANCES enable declaration emit, as main repo code uses
+    // mixins for classes with private/protected members (causing TS4094 errors).
+    // (This also means we cannot use `composite` or project references in any capacity.)
+    // See: https://github.com/microsoft/TypeScript/issues/17744
     "noEmit": true,
+    // make sure more specific paths appear before less specific paths
     "paths": {
       "#abilities/*": ["./src/data/abilities/*.ts"],
       "#api/*": ["./src/api/*.ts"],
@@ -90,11 +96,14 @@
       ],
       "#utils/*": ["./src/utils/*.ts"],
       "#data/*": ["./src/data/pokemon-forms/*.ts", "./src/data/pokemon/*.ts", "./src/data/*.ts"],
+
+      // these must always be last
       "#test/*": ["./test/*.ts"],
       "#app/*": ["./src/*.ts"]
     }
   },
-  // Exclude checking for script JS files as those are covered by the folder's `jsconfig.json`
-  "include": ["**/*.ts", "**/*.d.ts", "**/*.mts", ".github/**/*.mts"],
+  // `scripts/` is not listed here as that directory has its own `tsconfig.json`
+  // We do not use explicit `exclude` paths to allow explicitly including selected scripts files
+  "include": ["*.ts", "src", "test", "**/*.mts", "scripts/**/*.boilerplate.ts", ".github/**/*.mts"],
   "exclude": ["dist", "node_modules"]
 }

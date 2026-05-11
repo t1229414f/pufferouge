@@ -10,15 +10,8 @@
  * Usage: `pnpm dailySeed:create`
  */
 
-import { existsSync } from "fs";
-import { join } from "path";
-import { select } from "@inquirer/prompts";
-import chalk from "chalk";
-import { getPropertyValue } from "../helpers/arguments.js";
-import { toTitleCase } from "../helpers/casing.js";
-import { promptOverwrite, writeFileSafe } from "../helpers/file.js";
-import { EDIT_OPTIONS } from "./constants.js";
-import { promptBoss } from "./prompts/boss.js";
+import { EDIT_OPTIONS } from "#daily-seed/constants";
+import { promptBoss } from "#daily-seed/prompts/boss";
 import {
   promptBiome,
   promptChallenges,
@@ -29,52 +22,28 @@ import {
   promptMysteryEncounters,
   promptSeed,
   promptTrainerManipulation,
-} from "./prompts/general.js";
-import { promptStarters } from "./prompts/starter.js";
+} from "#daily-seed/prompts/general";
+import { promptStarters } from "#daily-seed/prompts/starter";
+import type { CustomDailyRunConfig } from "#types/daily-run";
+import { getPropertyValue } from "#utils/arguments";
+import { promptOverwrite, writeFileSafe } from "#utils/file";
+import { toTitleCase } from "#utils/strings";
+import { existsSync } from "fs";
+import { join } from "path";
+import { select } from "@inquirer/prompts";
+import chalk from "chalk";
 
 /**
  * The version of this script
- * @type {string}
  */
-const SCRIPT_VERSION = "1.0.0";
+const SCRIPT_VERSION: string = "1.0.0";
 
 const rootDir = join(import.meta.dirname, "..", "..");
 
 /**
- * @import {BossConfig} from "./prompts/boss.js"
- * @import {StarterConfig} from "./prompts/starter.js"
- * @import {ForcedWaveConfig, DailyTrainerManipulation, DailyEventChallenge} from "./prompts/general.js"
- * @import {DailyEventMysteryEncounter} from "./prompts/general.js"
- */
-
-/**
- * @typedef {Object} CustomSeedConfig
- */
-
-/**
  * The config for the custom daily run seed.
- * @type {{
- *   starters?: StarterConfig[],
- *   boss?: BossConfig,
- *   biome?: number,
- *   luck?: number,
- *   forcedWaves?: ForcedWaveConfig[],
- *   trainerManipulations?: DailyTrainerManipulation[],
- *   challenges?: DailyEventChallenge[],
- *   mysteryEncounters?: DailyEventMysteryEncounter[],
- *   startingMoney?: number,
- *   seed: string
- * }}
  */
-const customSeedConfig = {
-  starters: undefined,
-  boss: undefined,
-  biome: undefined,
-  luck: undefined,
-  forcedWaves: undefined,
-  trainerManipulations: undefined,
-  challenges: undefined,
-  startingMoney: undefined,
+const customSeedConfig: CustomDailyRunConfig = {
   seed: "",
 };
 
@@ -83,13 +52,12 @@ const customSeedConfig = {
  */
 const editOptions = [...EDIT_OPTIONS];
 
-/** @typedef {typeof editOptions[number]} EditOption */
+type EditOption = (typeof editOptions)[number];
 
 /**
  * Run the `dailySeed:create` script.
- * @returns {Promise<void>}
  */
-async function main() {
+async function main(): Promise<void> {
   // TODO: Add help text
   console.group(chalk.grey(`🌱 Daily Seed Generator - v${SCRIPT_VERSION}\n`));
 
@@ -120,15 +88,14 @@ async function promptOptions() {
     message: "Please select the option you would like to configure.",
     choices: [...editOptions].map(toTitleCase),
   });
-  await handleAnswer(/** @type {EditOption} */ (option.toLowerCase()));
+  await handleAnswer(option.toLowerCase() as EditOption);
 }
 
 /**
  * Handle the selected option from the main menu.
- * @param {EditOption} answer - The selected answer.
- * @returns {Promise<void>}
+ * @param answer - The selected answer.
  */
-async function handleAnswer(answer) {
+async function handleAnswer(answer: EditOption): Promise<void> {
   switch (answer) {
     case "finish":
       await finish();
@@ -184,7 +151,7 @@ async function handleAnswer(answer) {
   await promptOptions();
 }
 
-const OUTFILE_ALIASES = /** @type {const} */ (["-o", "--outfile", "--outFile"]);
+const OUTFILE_ALIASES = ["-o", "--outfile", "--outFile"] as const;
 
 /**
  * @returns {Promise<void>}
@@ -208,9 +175,9 @@ async function finish() {
 
 /**
  * Write the seed config to a file.
- * @param {string} outFile
+ * @param outFile
  */
-async function createOutputFile(outFile) {
+async function createOutputFile(outFile: string): Promise<void> {
   if (!outFile.endsWith(".json")) {
     outFile = `${outFile}.json`;
   }

@@ -5,10 +5,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { confirm, select } from "@inquirer/prompts";
-import chalk from "chalk";
-import { toCamelCase, toTitleCase } from "../../helpers/casing.js";
-import { BOSS_OPTIONS } from "../constants.js";
+import { BOSS_OPTIONS } from "#daily-seed/constants";
 import {
   promptAbility,
   promptFormIndex,
@@ -17,50 +14,21 @@ import {
   promptSegments,
   promptSpeciesId,
   promptVariant,
-} from "./pokemon.js";
-
-/** @import {Variant} from "./pokemon.js"; */
-
-/**
- * @typedef {{
- *   speciesId?: number,
- *   formIndex?: number,
- *   variant?: Variant,
- *   moveset?: number[],
- *   nature?: number,
- *   ability?: number,
- *   passive?: number,
- *   segments?: number,
- *   catchable?: boolean,
- * }} BossConfig - The config for a single boss pokemon.
- *
- */
-
-/**
- * The config for the daily run boss.
- * @type {BossConfig}
- */
-let bossConfig = {
-  speciesId: undefined,
-  formIndex: undefined,
-  variant: undefined,
-  moveset: undefined,
-  nature: undefined,
-  ability: undefined,
-  passive: undefined,
-  segments: undefined,
-  catchable: undefined,
-};
+} from "#daily-seed/prompts/pokemon";
+import type { DailySeedBoss } from "#types/daily-run";
+import { toCamelCase, toTitleCase } from "#utils/strings";
+import { confirm, select } from "@inquirer/prompts";
+import chalk from "chalk";
 
 /**
  * Prompt the user to configure the daily run boss.
- * @returns {Promise<BossConfig>} The {@linkcode BossConfig}
+ * @returns A Promise that resolves with the updated {@linkcode DailySeedBoss | boss configuration}.
  * @remarks The boss **must** be configured with at least a `SpeciesId`.
  */
-export async function promptBoss() {
+export async function promptBoss(): Promise<DailySeedBoss> {
   const speciesId = await promptSpeciesId();
-  bossConfig = { speciesId };
-  return await promptBossOptions();
+  const bossConfig: DailySeedBoss = { speciesId };
+  return await promptBossOptions(bossConfig);
 }
 
 /**
@@ -70,20 +38,18 @@ const bossOptions = [...BOSS_OPTIONS];
 
 /**
  * Prompt the user to configure the boss pokemon.
- * @returns {Promise<BossConfig>}
+ * @returns A Promise that resolves with the updated {@linkcode DailySeedBoss | boss configuration}.
  */
-async function promptBossOptions() {
+async function promptBossOptions(bossConfig: DailySeedBoss): Promise<DailySeedBoss> {
   if (bossOptions.length === 1) {
     return bossConfig;
   }
-  const option = /** @type {typeof bossOptions[number] } */ (
-    toCamelCase(
-      await select({
-        message: chalk.blue("Please select the final boss option you would like to configure."),
-        choices: [...bossOptions].map(toTitleCase),
-      }),
-    )
-  );
+  const option = toCamelCase(
+    await select({
+      message: chalk.blue("Please select the final boss option you would like to configure."),
+      choices: [...bossOptions].map(toTitleCase),
+    }),
+  ) as (typeof bossOptions)[number];
 
   switch (option) {
     case "formIndex":
@@ -117,5 +83,5 @@ async function promptBossOptions() {
       return bossConfig;
   }
   bossOptions.splice(bossOptions.indexOf(option), 1);
-  return await promptBossOptions();
+  return await promptBossOptions(bossConfig);
 }
