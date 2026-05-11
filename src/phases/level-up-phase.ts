@@ -31,9 +31,24 @@ export class LevelUpPhase extends PlayerPartyMemberPokemonPhase {
 
     const prevStats = this.pokemon.stats.slice(0);
     this.pokemon.calculateStats();
+    this.pokemon.getBattleInfo().setLevelDisplay(this.pokemon.level);
     this.pokemon.updateInfo();
     if (globalScene.expParty === ExpNotification.DEFAULT) {
-      globalScene.playSound("level_up_fanfare");
+      this.showLevelUpMessages(prevStats).then(() => this.end());
+    } else if (globalScene.expParty === ExpNotification.SKIP) {
+      this.end();
+    } else {
+      // we still want to display the stats if activated
+      globalScene.ui
+        .getMessageHandler()
+        .promptLevelUpStats(this.partyMemberIndex, prevStats, false)
+        .then(() => this.end());
+    }
+  }
+
+  private showLevelUpMessages(prevStats: number[]): Promise<void> {
+    globalScene.playSound("level_up_fanfare");
+    return new Promise<void>(resolve => {
       globalScene.ui.showText(
         i18next.t("battle:levelUp", {
           pokemonName: getPokemonNameWithAffix(this.pokemon),
@@ -44,19 +59,11 @@ export class LevelUpPhase extends PlayerPartyMemberPokemonPhase {
           globalScene.ui
             .getMessageHandler()
             .promptLevelUpStats(this.partyMemberIndex, prevStats, false)
-            .then(() => this.end()),
+            .then(() => resolve()),
         null,
         true,
       );
-    } else if (globalScene.expParty === ExpNotification.SKIP) {
-      this.end();
-    } else {
-      // we still want to display the stats if activated
-      globalScene.ui
-        .getMessageHandler()
-        .promptLevelUpStats(this.partyMemberIndex, prevStats, false)
-        .then(() => this.end());
-    }
+    });
   }
 
   public override end() {
