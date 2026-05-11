@@ -1874,7 +1874,16 @@ interface PokemonPrevolutions {
 export const pokemonPrevolutions: PokemonPrevolutions = {};
 
 export function initPokemonPrevolutions(): void {
-  const megaFormKeys: string[] = [SpeciesFormKey.MEGA, SpeciesFormKey.MEGA_X, SpeciesFormKey.MEGA_Y];
+  const megaFormKeys: string[] = [
+    SpeciesFormKey.MEGA,
+    SpeciesFormKey.MEGA_X,
+    SpeciesFormKey.MEGA_Y,
+    SpeciesFormKey.MEGA_Z,
+    SpeciesFormKey.MEGA_ORIGINAL,
+    SpeciesFormKey.MEGA_CURLY,
+    SpeciesFormKey.MEGA_DROOPY,
+    SpeciesFormKey.MEGA_STRETCHY
+  ];
 
   for (const [pk, evolutions] of Object.entries(pokemonEvolutions)) {
     for (const ev of evolutions) {
